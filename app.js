@@ -756,6 +756,12 @@
         const isBrieuc = /^brieuc(?![\p{L}])/iu.test(response?.name?.trim() ?? '');
         link.hidden = !isBrieuc || !sharedVotesReady || Boolean(sharedVotesError);
         link.href = 'https://wa.me/?text=' + encodeURIComponent(buildRecap(sharedPeople, bars));
+        // Le tirage de la tournée demande au moins deux prénoms différents chez les « Je viens ».
+        $('#who-pays').hidden = link.hidden || new Set(comingNames()).size < 2;
+    }
+
+    function comingNames() {
+        return sharedPeople.filter((person) => person.vote === 'yes').map((person) => person.name);
     }
 
     function render() {
@@ -1268,6 +1274,7 @@
     function bindEvents() {
         $('#vote').addEventListener('submit', handleSubmit);
         $('#no-confirm').addEventListener('click', confirmNo);
+        $('#who-pays').addEventListener('click', () => window.leDernierSetTournee?.start(comingNames()));
         $('#no-reasons').addEventListener('change', () => {
             reactToReason();
             if (!reduceMotion) navigator.vibrate?.(12); // Android seulement
